@@ -36,13 +36,14 @@ def validate(data):
         for key in ("id", "family", "source_id", "claim", "model_id"):
             if not isinstance(row[key], str) or not row[key].strip():
                 errors.append(f"{prefix}: {key} must be nonempty text")
-        if row["split"] not in SPLITS:
+        if not isinstance(row["split"], str) or row["split"] not in SPLITS:
             errors.append(f"{prefix}: invalid split")
-        if row["ground_truth"] not in LABELS:
+        if not isinstance(row["ground_truth"], str) or row["ground_truth"] not in LABELS:
             errors.append(f"{prefix}: invalid ground_truth")
-        if row["id"] in ids:
-            errors.append(f"{prefix}: duplicate id")
-        ids.add(row["id"])
+        if isinstance(row["id"], str) and row["id"].strip():
+            if row["id"] in ids:
+                errors.append(f"{prefix}: duplicate id")
+            ids.add(row["id"])
         if isinstance(row["split"], str) and row["split"] in SPLITS:
             for field, dest in (("source_id", source_splits), ("model_id", model_splits)):
                 val = row[field]

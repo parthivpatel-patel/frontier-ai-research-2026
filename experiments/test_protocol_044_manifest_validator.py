@@ -37,6 +37,24 @@ class ManifestTests(unittest.TestCase):
     def test_missing_fields(self):
         self.assertTrue(validate({"examples": [{"id": "x"}]}))
 
+    def test_malformed_fields_fail_closed(self):
+        invalid_types = (None, [], {}, [1], {"bad": 1}, 0, True, "")
+        for field in ("id", "family", "source_id", "claim", "model_id",
+                      "split", "ground_truth"):
+            for value in invalid_types:
+                with self.subTest(field=field, value=value):
+                    row = example()
+                    row[field] = value
+                    self.assertTrue(validate({"examples": [row]}))
+
+    def test_malformed_row_does_not_hide_other_leakage(self):
+        row = example()
+        row["id"] = []
+        errors = validate({"examples": [
+            row, example("b", "test", "s1", "m2")]})
+        self.assertTrue(any("id must be" in e for e in errors))
+        self.assertTrue(any("source_id" in e and "crosses splits" in e for e in errors))
+
     def test_bad_root(self):
         self.assertTrue(validate([]))
 
